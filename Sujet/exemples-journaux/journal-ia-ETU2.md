@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | 11h30 | Claude Sonnet | Ecrire l'inde.php pour regler le conflit des routes  | Gardée | aucune | La page s'affiche | `2c167e0` |
 | 2 | 14h30 | Claude Sonnet | Ecrire l'inde.php pour regler le conflit des routes | gardée | aucun | La page s'affiche | `e0c9370` |
-| 3 | 15h40 | Claude | Comment faire un une reservation simultaner |  | Un cas donnait 5 % en haute saison, contraire à R9 : supprimé | Lancement du fichier concurrence.php | `3b5a8f1` |
+| 3 | 15h40 | Claude | Comment faire un une reservation simultaner |  | Un cas donnait 5 % en haute saison, contraire à R9 : supprimé | Lancement du fichier concurrence.php | `a2e23c6` |
 
 ## Bilan personnel
 

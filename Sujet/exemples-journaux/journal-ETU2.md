@@ -16,6 +16,7 @@
 | 6 | 18/12 14h10 | 2 | Remises, non-cumul, fidélité (R8 à R10) | `c75c491` | Exemples C, D, D2, E | Fidélité absente en haute saison, testée sur E |
 | 7 | 18/12 14h00 | 2 | Taxe et acompte (R11, R12) | `0b2cbc4` | F : taxe 28 000 ; G : acompte = net 2 340 000 ; H : taxe 24 000, acompte 519 000 | Taxe plafonnée aux 7 premières nuits ; acompte arrondi au millier supérieur |
 | 8 | 18/12 14h40 | 2 | fixe affichage | `92d8970` |  |  |
+| 9 | 18/12 15h40 | 2 | reservaation + reservation simultane | `a2e23c6` | concurrence.php |  |
 
 ## Relectures croisées
 
