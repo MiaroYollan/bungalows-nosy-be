@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -56,5 +57,38 @@ Flight::route('GET /', fn () => page());
 //   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+
+Flight::route('POST /devis', function () {
+    $db = Base::ouvrir();
+    $saisie = demande();
+    $erreurs = [];
+
+    // 1. Contrôles R1, R3, R4 (code du binôme / niveau 1)
+    //    $demandeValide doit être vrai si les dates sont valides.
+    //    Vérifie aussi que le bungalow existe (id inconnu -> refus).
+
+    // 2. Disponibilité (R2), uniquement si la demande est valide
+    if ($demandeValide) {
+        if (Disponibilite::conflits(
+            $db,
+            $saisie['id_bungalow'],
+            $saisie['arrivee'],
+            $saisie['depart']
+        ) > 0) {
+            $erreurs[] = 'Bungalow indisponible sur cette période.';
+        }
+    }
+
+    page([
+        'saisie'   => $saisie,
+        'resultat' => [
+            'erreurs'    => $erreurs,
+            'lignes'     => [],
+            'detail'     => [],
+            'reservable' => false,
+        ],
+        'message' => null,
+    ]);
+});
 
 Flight::start();
