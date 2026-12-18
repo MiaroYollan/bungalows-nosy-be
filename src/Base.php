@@ -19,6 +19,8 @@ final class Base
         if ($nouvelle) {
             $db->exec(file_get_contents(self::RACINE . '/schema.sql'));
             $db->exec(file_get_contents(self::RACINE . '/seed.sql'));
+        } else {
+            self::assurerTableSaisons($db);
         }
         return $db;
     }
@@ -38,5 +40,25 @@ final class Base
         $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $db->exec('PRAGMA foreign_keys = ON');
         return $db;
+    }
+
+    /** Ajoute les périodes R5 aux bases créées avant leur ajout au schéma. */
+    private static function assurerTableSaisons(PDO $db): void
+    {
+        $db->exec("CREATE TABLE IF NOT EXISTS saison (
+            debut TEXT PRIMARY KEY,
+            fin TEXT NOT NULL,
+            nom TEXT NOT NULL CHECK (nom IN ('haute', 'moyenne', 'basse')),
+            coefficient INTEGER NOT NULL CHECK (coefficient IN (100, 120, 150)),
+            CHECK (debut <= fin)
+        )");
+        $db->exec("INSERT OR IGNORE INTO saison (debut, fin, nom, coefficient) VALUES
+            ('01-01', '01-05', 'haute', 150),
+            ('01-06', '04-30', 'basse', 100),
+            ('05-01', '07-14', 'moyenne', 120),
+            ('07-15', '09-15', 'haute', 150),
+            ('09-16', '11-30', 'moyenne', 120),
+            ('12-01', '12-14', 'basse', 100),
+            ('12-15', '12-31', 'haute', 150)");
     }
 }

@@ -7,6 +7,25 @@ CREATE TABLE bungalow (
     prix_base INTEGER NOT NULL CHECK (prix_base > 0)   -- en ariary, par nuit
 );
 
+-- Périodes tarifaires annuelles. Les périodes qui passent le Nouvel An
+-- sont découpées en deux lignes pour permettre une recherche par plage.
+CREATE TABLE saison (
+    debut       TEXT PRIMARY KEY, -- MM-JJ, inclus
+    fin         TEXT NOT NULL,    -- MM-JJ, inclus
+    nom         TEXT NOT NULL CHECK (nom IN ('haute', 'moyenne', 'basse')),
+    coefficient INTEGER NOT NULL CHECK (coefficient IN (100, 120, 150)),
+    CHECK (debut <= fin)
+);
+
+INSERT INTO saison (debut, fin, nom, coefficient) VALUES
+    ('01-01', '01-05', 'haute', 150),
+    ('01-06', '04-30', 'basse', 100),
+    ('05-01', '07-14', 'moyenne', 120),
+    ('07-15', '09-15', 'haute', 150),
+    ('09-16', '11-30', 'moyenne', 120),
+    ('12-01', '12-14', 'basse', 100),
+    ('12-15', '12-31', 'haute', 150);
+
 -- Période de fermeture : nuits de `debut` (inclus) à `fin` (exclu).
 -- `fin` est donc le premier jour où une arrivée redevient possible.
 CREATE TABLE fermeture (

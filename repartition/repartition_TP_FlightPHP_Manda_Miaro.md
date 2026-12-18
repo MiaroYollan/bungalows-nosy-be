@@ -63,12 +63,12 @@ Cette répartition suit l'organisation par niveaux du sujet original. Chaque per
 
 À réaliser :
 
-- [ ] **R5 — Saisons :**
+- [x] **R5 — Saisons :**
   - haute saison : 150 % ;
   - moyenne saison : 120 % ;
   - basse saison : 100 % ;
   - déterminer la saison pour chaque nuit du séjour.
-- [ ] **R6 — Week-end :**
+- [x] **R6 — Week-end :**
   - majoration de 20 % les vendredis et samedis ;
   - multiplier le coefficient week-end par celui de la saison ;
   - arrondir le prix de chaque nuit à l'ariary le plus proche.
