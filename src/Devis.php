@@ -9,10 +9,40 @@ class Devis
     public function index(){
         echo "Hello from Devis class!";
     }
-    public static function calculer(array $saisie): array
-    {
-        // Logique de calcul du devis
-        return [];
+
+    public static function calculer(
+        PDO $db,
+        array $saisie,
+        array $detailNuits,
+        bool $contientHauteSaison,
+        string $jour
+    ): array {
+        $nuits = count($detailNuits);
+        $sousTotal = array_sum(array_column($detailNuits, 'prix'));
+
+        $remise = self::choisirRemise(
+            $db,
+            $saisie['email'],
+            $nuits,
+            $sousTotal,
+            $contientHauteSaison,
+            $jour
+        );
+
+        $net = $sousTotal - $remise['montant'];
+        $taxe = self::taxeSejour((int) $saisie['adultes'], $nuits);
+        $total = $net + $taxe;
+        $acompte = self::acompte($net, $saisie['arrivee'], $jour);
+
+        return [
+            'nuits'      => $nuits,
+            'sous_total' => $sousTotal,
+            'remise'     => $remise,
+            'net'        => $net,
+            'taxe'       => $taxe,
+            'total'      => $total,
+            'acompte'    => $acompte,
+        ];
     }
 
     public static function remiseLongueDuree(int $nuits): array
