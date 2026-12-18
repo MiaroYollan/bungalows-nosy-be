@@ -66,4 +66,29 @@ class Devis
 
         return ['pourcentage' => 0, 'libelle' => 'aucune'];
     }
+
+    public static function choisirRemise(
+        PDO $db,
+        string $email,
+        int $nuits,
+        int $sousTotal,
+        bool $contientHauteSaison,
+        string $jour
+    ): array {
+        $longue = self::remiseLongueDuree($nuits);
+        $fidelite = self::remiseFidelite($db, $email, $jour, $contientHauteSaison);
+
+        if ($longue['pourcentage'] >= $fidelite['pourcentage']) {
+            $choisie = $longue;
+        } else {
+            $choisie = $fidelite;
+        }
+
+        $choisie['montant'] = intdiv(
+            $sousTotal * $choisie['pourcentage'] + 50,
+            100
+        );
+
+        return $choisie;
+    }
 }

@@ -83,15 +83,15 @@ Cette répartition suit l'organisation par niveaux du sujet original. Chaque per
 
 À réaliser :
 
-- [ ] **R8 — Remise de longue durée :**
+- [x] **R8 — Remise de longue durée :**
   - 10 % à partir de 7 nuits ;
   - 15 % à partir de 14 nuits.
-- [ ] **R9 — Remise de fidélité :**
+- [x] **R9 — Remise de fidélité :**
   - 5 % à partir de 2 séjours terminés ;
   - 8 % à partir de 5 séjours terminés ;
   - aucune remise de fidélité si au moins une nuit est en haute saison ;
   - identifier le client par son courriel, sans tenir compte des majuscules ni des espaces autour.
-- [ ] **R10 — Choix de la remise :**
+- [x] **R10 — Choix de la remise :**
   - ne jamais cumuler les remises ;
   - retenir la remise la plus élevée ;
   - en cas d'égalité, retenir la remise de longue durée.
