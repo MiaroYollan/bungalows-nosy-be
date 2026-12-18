@@ -143,7 +143,7 @@ Miaro a besoin des prix calculés par Manda. Avant de coder, les deux personnes 
   - 100 % au dernier palier ou si l'arrivée est dépassée ;
   - calculer la pénalité sur le net ;
   - calculer le remboursement et le reste dû.
-- [ ] **R14 — Haute saison :**
+- [x] **R14 — Haute saison :**
   - si la nuit d'arrivée est en haute saison, doubler les seuils en jours ;
   - seule la nuit d'arrivée détermine cette règle.
 - [ ] Implémenter l'annulation logique :

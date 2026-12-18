@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
-/** Calcul de la pénalité, du remboursement et du reste dû (R13). */
+/** Calcul des pénalités d'annulation (R13 et R14). */
 final class Annulation
 {
     /**
-     * Calcule les montants selon les paliers hors haute saison.
-     * Le doublement des seuils en haute saison relève de R14.
+     * Calcule la pénalité, le remboursement et le reste dû.
+     * La saison de la nuit d'arrivée seule détermine les seuils (R14).
      */
     public static function calculer(
         string $arrivee,
@@ -24,11 +24,13 @@ final class Annulation
         }
 
         $joursAvant = Dates::ecartJours($dateAnnulation, $arrivee);
-        $pourcentage = self::pourcentagePenalite($joursAvant);
+        $hauteSaison = Tarification::saison($arrivee)['coefficient'] === 150;
+        $pourcentage = self::pourcentagePenalite($joursAvant, $hauteSaison);
         $penalite = intdiv($net * $pourcentage + 50, 100); // arrondi à l'ariary le plus proche
 
         return [
             'jours_avant' => $joursAvant,
+            'haute_saison' => $hauteSaison,
             'pourcentage' => $pourcentage,
             'penalite' => $penalite,
             'remboursement' => max(0, $verse - $penalite),
@@ -36,16 +38,20 @@ final class Annulation
         ];
     }
 
-    /** Paliers hors haute saison : 14+, 7–13, 2–6, puis 0–1 jour ou arrivée dépassée. */
-    private static function pourcentagePenalite(int $joursAvant): int
+    /** Seuils doublés en haute saison selon la nuit d'arrivée uniquement. */
+    private static function pourcentagePenalite(int $joursAvant, bool $hauteSaison): int
     {
-        if ($joursAvant >= 14) {
+        $seuilZero = $hauteSaison ? 28 : 14;
+        $seuilTrente = $hauteSaison ? 14 : 7;
+        $seuilSoixanteDix = $hauteSaison ? 4 : 2;
+
+        if ($joursAvant >= $seuilZero) {
             return 0;
         }
-        if ($joursAvant >= 7) {
+        if ($joursAvant >= $seuilTrente) {
             return 30;
         }
-        if ($joursAvant >= 2) {
+        if ($joursAvant >= $seuilSoixanteDix) {
             return 70;
         }
         return 100;
