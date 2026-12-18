@@ -136,21 +136,21 @@ Miaro a besoin des prix calculés par Manda. Avant de coder, les deux personnes 
 
 À réaliser :
 
-- [ ] **R13 — Pénalité :**
+- [x] **R13 — Pénalité :**
   - 0 % si l'annulation est suffisamment anticipée ;
   - 30 % selon le palier prévu ;
   - 70 % selon le palier prévu ;
   - 100 % au dernier palier ou si l'arrivée est dépassée ;
   - calculer la pénalité sur le net ;
   - calculer le remboursement et le reste dû.
-- [ ] **R14 — Haute saison :**
+- [x] **R14 — Haute saison :**
   - si la nuit d'arrivée est en haute saison, doubler les seuils en jours ;
   - seule la nuit d'arrivée détermine cette règle.
-- [ ] Implémenter l'annulation logique :
+- [x] Implémenter l'annulation logique :
   - conserver la ligne dans la base ;
   - passer le statut à `ANNULEE` ;
   - enregistrer la pénalité, le remboursement et la date d'annulation.
-- [ ] Refuser l'annulation d'une réservation inconnue, déjà annulée ou dont le séjour est terminé.
+- [x] Refuser l'annulation d'une réservation inconnue, déjà annulée ou dont le séjour est terminé.
 
 **Livrable proposé :** `src/Annulation.php`
 
