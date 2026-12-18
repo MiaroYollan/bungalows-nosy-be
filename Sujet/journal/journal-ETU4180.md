@@ -14,6 +14,7 @@
 | 4 | 18/12 13h47 | 2 | Séjour minimal selon la période (R7) | `066a87b` | Basse saison : 1 nuit ; haute saison : 2 nuits refusées et 3 acceptées ; fêtes : 4 nuits refusées et 5 acceptées ; arrivée le 1er janvier : minimum de 5 nuits | Les bornes sont testées sur les nuits du séjour : arrivée incluse, départ exclu |
 | 5 | 18/12 15h07 | 3 | Calcul de la pénalité, du remboursement et du reste dû (R13) | `8109f4f` | Arrivée le 10 janvier : annulation à 14, 7 et 5 jours; arrivée déjà dépassée | Exemples hors haute saison du TP vérifiés; le doublement des seuils en haute saison relève de R14 |
 | 6 | 18/12 15h21 | 3 | Seuils de pénalité doublés en haute saison selon la nuit d'arrivée (R14) | `e1f3e4f` | Exemples haute saison du TP : non exécutés après l'implémentation | Seule la saison de la nuit d'arrivée détermine les seuils |
+| 7 | 18/12 15h34 | 3 | Annulation logique et route `POST /annuler/@id` | `be400ca` | Non exécuté | La ligne est conservée; le statut, la pénalité, le remboursement et la date d'annulation sont enregistrés |
 
 
 ## Relectures croisées
