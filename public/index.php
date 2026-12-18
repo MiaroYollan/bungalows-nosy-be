@@ -10,6 +10,7 @@ use Bungalows\Dates;
 use Bungalows\Disponibilite;
 use Bungalows\Tarification;
 use Bungalows\Devis;
+use Bungalows\Reservation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -148,6 +149,7 @@ Flight::route('POST /devis', function () {
             ['Acompte', $devis['acompte']],
         ];
         $resultat['detail'] = $detail;
+        $resultat['reservable'] = true;
     }
 
     if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
@@ -177,6 +179,62 @@ Flight::route('POST /devis', function () {
     }
 
     page(['saisie' => $saisie, 'jour' => $jour, 'resultat' => $resultat]);
+});
+
+Flight::route('POST /reserver', function () {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $db = Base::ouvrir();
+
+    $res = Reservation::reserver($db, $saisie, $jour);
+
+    if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+        http_response_code($res['ok'] ? 200 : 422);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($res, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        return;
+    }
+
+    if ($res['ok']) {
+        $resultat = [
+            'erreurs' => [],
+            'lignes' => [
+                ['Réservation n°', (string) $res['id']],
+                ['Nombre de nuits', (string) $res['devis']['nuits']],
+                ['Sous-total', $res['devis']['sous_total']],
+                ['Remise', $res['devis']['remise']['libelle']],
+                ['Montant de la remise', $res['devis']['remise']['montant']],
+                ['Net', $res['devis']['net']],
+                ['Taxe de séjour', $res['devis']['taxe']],
+                ['Total', $res['devis']['total']],
+                ['Acompte versé', $res['devis']['acompte']],
+            ],
+            'detail' => $res['detail'],
+            'reservable' => false,
+        ];
+        $message = [
+            'type' => 'ok',
+            'texte' => 'Réservation enregistrée avec succès.',
+        ];
+    } else {
+        $resultat = [
+            'erreurs' => $res['erreurs'],
+            'lignes' => [],
+            'detail' => [],
+            'reservable' => false,
+        ];
+        $message = [
+            'type' => 'erreur',
+            'texte' => 'La réservation n’a pas été enregistrée.',
+        ];
+    }
+
+    page([
+        'saisie' => $saisie,
+        'jour' => $jour,
+        'resultat' => $resultat,
+        'message' => $message,
+    ]);
 });
 
 Flight::start();

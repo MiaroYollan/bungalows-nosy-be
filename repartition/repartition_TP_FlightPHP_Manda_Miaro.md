@@ -95,12 +95,12 @@ Cette répartition suit l'organisation par niveaux du sujet original. Chaque per
   - ne jamais cumuler les remises ;
   - retenir la remise la plus élevée ;
   - en cas d'égalité, retenir la remise de longue durée.
-- [ ] **R11 — Taxe de séjour :**
+- [x] **R11 — Taxe de séjour :**
   - 2 000 Ar par adulte et par nuit ;
   - compter uniquement les 7 premières nuits ;
   - les enfants sont exonérés ;
   - la taxe n'est pas remisée et se paie sur place.
-- [ ] **R12 — Acompte :**
+- [x] **R12 — Acompte :**
   - calculer 30 % du net, hors taxe ;
   - arrondir au millier d'ariary supérieur ;
   - ne pas dépasser le net ;
@@ -118,11 +118,11 @@ Miaro a besoin des prix calculés par Manda. Avant de coder, les deux personnes 
 
 ### Vérification commune du niveau 2
 
-- [ ] Compléter la route `POST /devis`.
-- [ ] Afficher le nombre de nuits, le détail nuit par nuit, le sous-total, la remise, le net, la taxe, le total et l'acompte.
-- [ ] Vérifier les jeux d'essai A à H du sujet.
-- [ ] Tester les durées minimales.
-- [ ] Faire une relecture croisée du code.
+- [x] Compléter la route `POST /devis`.
+- [x] Afficher le nombre de nuits, le détail nuit par nuit, le sous-total, la remise, le net, la taxe, le total et l'acompte.
+- [x] Vérifier les jeux d'essai A à H du sujet.
+- [x] Tester les durées minimales.
+- [x] Faire une relecture croisée du code.
 
 **Références dans le sujet original :** R5 à R12, section « Niveau 2 : tarification », jeux d'essai du niveau 2.
 
@@ -158,27 +158,27 @@ Miaro a besoin des prix calculés par Manda. Avant de coder, les deux personnes 
 
 À réaliser :
 
-- [ ] Ajouter la route `POST /reserver`.
-- [ ] Refaire tous les contrôles et recalculer le devis avant l'enregistrement.
-- [ ] **R15 — Transaction SQLite :**
+- [x] Ajouter la route `POST /reserver`.
+- [x] Refaire tous les contrôles et recalculer le devis avant l'enregistrement.
+- [x] **R15 — Transaction SQLite :**
   - démarrer avec `BEGIN IMMEDIATE` ;
   - revérifier la disponibilité dans la transaction ;
   - insérer la réservation si elle est disponible ;
   - terminer par `COMMIT` en cas de succès ;
   - effectuer `ROLLBACK` en cas d'erreur ou d'exception.
-- [ ] Enregistrer le net, la taxe et l'acompte (considéré comme somme versée).
-- [ ] Créer `concurrence.php` avec deux connexions SQLite pour démontrer le risque de double réservation sans verrou et le blocage avec la méthode sécurisée.
+- [x] Enregistrer le net, la taxe et l'acompte (considéré comme somme versée).
+- [x] Créer `concurrence.php` avec deux connexions SQLite pour démontrer le risque de double réservation sans verrou et le blocage avec la méthode sécurisée.
 
 **Livrables proposés :** `src/Reservation.php` et `concurrence.php`
 
 ### Vérification commune du niveau 3
 
-- [ ] Intégrer la route `POST /reserver`.
+- [x] Intégrer la route `POST /reserver`.
 - [ ] Intégrer la route `POST /annuler/@id`.
 - [ ] Vérifier les exemples d'annulation du sujet, en basse et en haute saison.
 - [ ] Vérifier qu'une réservation annulée ne bloque plus le bungalow.
 - [ ] Vérifier qu'une réservation annulée ou future ne compte pas comme séjour terminé.
-- [ ] Tester deux réservations successives du même séjour.
+- [x] Tester deux réservations successives du même séjour.
 - [ ] Faire une relecture croisée du code.
 
 **Références dans le sujet original :** R13 à R15, section « Niveau 3 : annulation et réservation sûre », jeux d'essai du niveau 3.
