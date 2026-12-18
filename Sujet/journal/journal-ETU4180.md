@@ -15,6 +15,7 @@
 | 5 | 18/12 15h07 | 3 | Calcul de la pénalité, du remboursement et du reste dû (R13) | `8109f4f` | Arrivée le 10 janvier : annulation à 14, 7 et 5 jours; arrivée déjà dépassée | Exemples hors haute saison du TP vérifiés; le doublement des seuils en haute saison relève de R14 |
 | 6 | 18/12 15h21 | 3 | Seuils de pénalité doublés en haute saison selon la nuit d'arrivée (R14) | `e1f3e4f` | Exemples haute saison du TP : non exécutés après l'implémentation | Seule la saison de la nuit d'arrivée détermine les seuils |
 | 7 | 18/12 15h34 | 3 | Annulation logique et route `POST /annuler/@id` | `be400ca` | Non exécuté | La ligne est conservée; le statut, la pénalité, le remboursement et la date d'annulation sont enregistrés |
+| 8 | 18/12 16h16 | Bonus | Ajout du déclencheur anti-chevauchement à `schema.sql` | À renseigner après commit | Deux `INSERT` directs : le premier passe, le second chevauchant est refusé | Le déclencheur est aussi appliqué aux bases existantes par `Base`; intégration au schéma à revalider |
 
 
 ## Relectures croisées
@@ -29,5 +30,5 @@
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
 | 1 | `niveau-1` | `2a5b431` |
-| 2 | `niveau-2` | `` |
-| 3 | | |
+| 2 | `niveau-2` | `dc0ea9a` |
+| 3 | `niveau-3` | `3f3ed4d` |

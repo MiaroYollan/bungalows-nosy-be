@@ -57,3 +57,21 @@ CREATE TABLE reservation (
     CHECK (depart > arrivee)
 );
 CREATE INDEX idx_reservation_bungalow ON reservation(id_bungalow, arrivee, depart);
+
+-- Défense en profondeur : aucune insertion confirmée ne peut chevaucher
+-- une autre réservation confirmée du même bungalow.
+CREATE TRIGGER IF NOT EXISTS reservation_sans_chevauchement
+BEFORE INSERT ON reservation
+FOR EACH ROW
+WHEN NEW.statut = 'CONFIRMEE'
+ AND EXISTS (
+    SELECT 1
+    FROM reservation AS existante
+    WHERE existante.id_bungalow = NEW.id_bungalow
+      AND existante.statut = 'CONFIRMEE'
+      AND NEW.arrivee < existante.depart
+      AND NEW.depart > existante.arrivee
+ )
+BEGIN
+    SELECT RAISE(ABORT, 'CHEVAUCHEMENT');
+END;

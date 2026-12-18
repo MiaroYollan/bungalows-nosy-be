@@ -22,6 +22,7 @@ final class Base
         } else {
             self::assurerTableSaisons($db);
         }
+        self::assurerDeclencheurChevauchement($db);
         return $db;
     }
 
@@ -67,5 +68,20 @@ final class Base
             ('09-16', '11-30', 'moyenne', 120),
             ('12-01', '12-14', 'basse', 100),
             ('12-15', '12-31', 'haute', 150)");
+    }
+
+    /** Installe le déclencheur dans les bases créées avant son ajout au schéma. */
+    private static function assurerDeclencheurChevauchement(PDO $db): void
+    {
+        $existe = $db->query(
+            "SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = 'reservation_sans_chevauchement'"
+        )->fetchColumn();
+        if ($existe === false) {
+            $sql = file_get_contents(self::RACINE . '/bonus-declencheur.sql');
+            if ($sql === false) {
+                throw new \RuntimeException('Impossible de lire bonus-declencheur.sql.');
+            }
+            $db->exec($sql);
+        }
     }
 }
