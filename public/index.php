@@ -123,7 +123,13 @@ Flight::route('POST /devis', function () {
 
             $devis = Devis::calculer($db, $saisie, $nuitsTarifees, $contientHauteSaison, $jour);
             $detail = array_map(
-                fn (array $nuit): array => [$nuit['date'], $nuit['prix']],
+                fn (array $nuit): array => [
+                    'date' => $nuit['date'],
+                    'saison' => ucfirst($nuit['nom']),
+                    'coefficient_saison' => $nuit['coefficient'],
+                    'coefficient_weekend' => $nuit['coefficient_weekend'],
+                    'prix' => $nuit['prix'],
+                ],
                 $nuitsTarifees
             );
         }
@@ -156,7 +162,13 @@ Flight::route('POST /devis', function () {
         if ($ok && $devis !== null) {
             $charge['devis'] = $devis;
             $charge['devis']['detail'] = array_map(
-                fn (array $nuit): array => ['nuit' => $nuit[0], 'prix' => $nuit[1]],
+                fn (array $nuit): array => [
+                    'nuit' => $nuit['date'],
+                    'saison' => $nuit['saison'],
+                    'coefficient_saison' => $nuit['coefficient_saison'],
+                    'coefficient_weekend' => $nuit['coefficient_weekend'],
+                    'prix' => $nuit['prix'],
+                ],
                 $detail
             );
         }

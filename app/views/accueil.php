@@ -74,13 +74,19 @@ $s = $saisie;
     </table>
   <?php endif; ?>
   <?php if (!empty($resultat['detail'])): ?>
-    <details><summary>Détail nuit par nuit</summary>
-      <table>
-        <?php foreach ($resultat['detail'] as [$nuit, $prix]): ?>
-          <tr><td><?= $e($nuit) ?></td><td class="n"><?= $ar($prix) ?></td></tr>
+    <h3>Détail des tarifs par nuit</h3>
+    <table>
+      <tr><th>Nuit</th><th>Saison</th><th>Coeff. saison</th><th>Coeff. week-end</th><th class="n">Prix</th></tr>
+      <?php foreach ($resultat['detail'] as $nuit): ?>
+          <tr>
+            <td><?= $e($nuit['date']) ?></td>
+            <td><?= $e($nuit['saison']) ?></td>
+            <td><?= $e($nuit['coefficient_saison']) ?> %</td>
+            <td><?= $e($nuit['coefficient_weekend']) ?> %</td>
+            <td class="n"><?= $ar($nuit['prix']) ?></td>
+          </tr>
         <?php endforeach; ?>
-      </table>
-    </details>
+    </table>
   <?php endif; ?>
   <?php if (!empty($resultat['reservable'])): ?>
     <form method="post" action="/reserver" style="margin-top:12px">
