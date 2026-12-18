@@ -91,4 +91,23 @@ class Devis
 
         return $choisie;
     }
+
+    public static function taxeSejour(int $adultes, int $nuits): int
+    {
+        return 2000 * $adultes * min($nuits, 7);
+    }
+
+    public static function acompte(int $net, string $arrivee, string $jour): int
+    {
+        // Arrivée dans moins de 7 jours : net entier.
+        if (Dates::ecartJours($jour, $arrivee) < 7) {
+            return $net;
+        }
+
+        // 30 % du net, arrondi au millier supérieur.
+        $acompte = intdiv($net * 30 + 99999, 100000) * 1000;
+
+        // Ne jamais dépasser le net.
+        return min($net, $acompte);
+    }
 }
