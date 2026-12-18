@@ -1,6 +1,6 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
+**Nom et prénom :** RAKOTONJANAHRY Miaro Yollan
 **Numéro étudiant :** ETU0000
 **Binôme avec :** NOM Prénom (ETU0000)
 

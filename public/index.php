@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Validation;
 use Bungalows\Dates;
+use Bungalows\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -75,6 +76,18 @@ Flight::route('POST /devis', function () {
             $erreurs,
             Validation::erreursCapacite($saisie['adultes'], $saisie['enfants'], (int) $bungalow['capacite'])
         );
+    }
+
+    // R2 : la disponibilité n'est contrôlée que si la demande est valide.
+    if ($erreurs === []) {
+        if (Disponibilite::conflits(
+            $db,
+            $saisie['id_bungalow'],
+            $saisie['arrivee'],
+            $saisie['depart']
+        ) > 0) {
+            $erreurs[] = 'Bungalow indisponible sur cette période.';
+        }
     }
 
     $resultat = ['erreurs' => $erreurs];
