@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Validation;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
+use Bungalows\Tarification;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -78,7 +79,14 @@ Flight::route('POST /devis', function () {
         );
     }
 
-    // R2 : la disponibilité n'est contrôlée que si la demande est valide.
+    if ($erreurs === []) {
+        $erreurs = array_merge(
+            $erreurs,
+            Tarification::erreursSejourMinimal($saisie['arrivee'], $saisie['depart'])
+        );
+    }
+
+    // R2 : la disponibilité n'est contrôlée que si les validations R1, R3, R4 et R7 passent.
     if ($erreurs === []) {
         if (Disponibilite::conflits(
             $db,

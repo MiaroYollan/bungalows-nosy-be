@@ -75,6 +75,41 @@ final class Tarification
         return $nuits;
     }
 
+    /** Nombre minimal de nuits requis selon les nuits réellement comprises dans le séjour. */
+    public static function nuitsMinimum(string $arrivee, string $depart): int
+    {
+        $nuits = self::saisonsDuSejour($arrivee, $depart);
+        $hauteSaison = false;
+        foreach ($nuits as $nuit) {
+            $moisJour = substr($nuit['date'], 5);
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                return 5;
+            }
+            if ($nuit['nom'] === 'haute') {
+                $hauteSaison = true;
+            }
+        }
+
+        return $hauteSaison ? 3 : 1;
+    }
+
+    /** Retourne un refus si le séjour est plus court que le minimum R7. */
+    public static function erreursSejourMinimal(string $arrivee, string $depart): array
+    {
+        if (Dates::lire($arrivee) === null || Dates::lire($depart) === null || $depart <= $arrivee) {
+            return []; // Les dates invalides sont signalées par R1.
+        }
+
+        $minimum = self::nuitsMinimum($arrivee, $depart);
+        $nuits = Dates::ecartJours($arrivee, $depart);
+        if ($nuits < $minimum) {
+            $unite = $minimum === 1 ? 'nuit' : 'nuits';
+            return ["Le séjour doit comporter au moins {$minimum} {$unite} pour cette période."];
+        }
+
+        return [];
+    }
+
     /** Lit le coefficient correspondant dans la table saison. */
     private static function saisonDepuisBase(PDO $db, string $date): array
     {

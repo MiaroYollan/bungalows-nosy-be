@@ -72,7 +72,7 @@ Cette répartition suit l'organisation par niveaux du sujet original. Chaque per
   - majoration de 20 % les vendredis et samedis ;
   - multiplier le coefficient week-end par celui de la saison ;
   - arrondir le prix de chaque nuit à l'ariary le plus proche.
-- [ ] **R7 — Séjour minimal :**
+- [x] **R7 — Séjour minimal :**
   - 5 nuits si le séjour comprend une nuit entre le 24 décembre et le 1er janvier inclus ;
   - sinon 3 nuits si le séjour comprend au moins une nuit de haute saison ;
   - sinon 1 nuit.
