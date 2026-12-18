@@ -10,6 +10,9 @@
 | 1 | Validation de la demande : R1, R3 et R4 | |
 | 2 | Saisons, week-end et séjour minimal : R5 à R7 | |
 | 3 | Annulation et pénalités : R13 et R14 | |
+| 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
+| 2 | Saisons, week-end, séjour minimal (R5 à R7) | Remises, taxe, acompte (R8 à R12) |
+| 3 | Annulation (R13, R14) | Réservation sûre (R9, R15) |
 
 ## Architecture choisie
 
@@ -18,7 +21,7 @@
 - `Tarification` : saison de chaque nuit, coefficient week-end, prix arrondi et durée minimale.
 - `Annulation` : palier de pénalité (R13–R14), remboursement, reste dû et mise à jour logique de la réservation.
 
-## Cas limites repérés (parties de Manda)
+## Cas limites repérés
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
@@ -46,6 +49,13 @@ La saison est déterminée par la nuit d'arrivée seulement. La pénalité est l
 5. Le 14 juillet est en saison moyenne : à 13 jours de l'arrivée, le palier hors haute saison est de 7 à 13 jours, donc 30 %. Le 15 juillet est en haute saison : les seuils sont doublés et 13 jours tombe dans le palier de 4 à 13 jours, donc 70 %. Seule la nuit d'arrivée détermine le palier.
 
 6. Un `DELETE` effacerait l'historique de la réservation. La gérante perdrait notamment les informations sur le séjour et les montants financiers déjà enregistrés (net et somme versée), ainsi que la trace de la pénalité et du remboursement. Le statut `ANNULEE` conserve ces informations pour l'audit.
+1. **Chevauchement (R2 — Miaro)** — Condition unique : `arrivee1 < depart2 ET depart1 > arrivee2` (intervalles `[arrivee, depart)`). Cas : 10→14 / 14→16 : non ; 10→14 / 13→15 : oui ; 10→20 / 12→13 : oui ; 10→12 / 10→12 : oui.
+2. **Arrivée le jour d'un départ (R2 — Miaro)** — La nuit s'arrête le matin du départ, donc le bungalow est libre le jour même. Exemple : un client part le 16 à 10 h, un autre arrive le 16 à 15 h (test Ylang 16→18 janvier accepté).
+3. **Non cumulable / non applicable (R9, R10 — Miaro)** — Exemple C : les deux remises sont possibles, mais R10 retient la plus forte (longue durée 10 %), la fidélité 8 % est écartée. Exemple E : la fidélité n'existe pas en haute saison (R9), elle est non applicable et n'entre pas dans la comparaison.
+4. **Taxe de l'exemple F (R11 — Miaro)** — 2 000 Ar × 2 adultes × 7 nuits (plafond) = 28 000 Ar.
+5. **Pénalités d'annulation** — À compléter par Manda (partie annulation).
+6. **Suppression d'une réservation** — À compléter par Manda (partie annulation).
+7. **Double réservation et `BEGIN IMMEDIATE` (R15 — Miaro)** — Sans verrou : A et B vérifient (0 conflit), puis insèrent tous les deux → double réservation. Avec `BEGIN IMMEDIATE` : A prend le verrou, B est refusée pendant la transaction ; après le `COMMIT` de A, B revérifie dans sa transaction et voit le conflit → refusée. Voir `concurrence.php`.
 
 ## Bogue le plus instructif
 

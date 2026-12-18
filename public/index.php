@@ -32,6 +32,7 @@ function page(array $extra = []): void
         'saisie' => [],
         'resultat' => null,
         'message' => null,
+        'bonus' => null,
     ]);
 }
 
@@ -58,6 +59,37 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
+
+// Bonus A : première arrivée libre pour un bungalow et un nombre de nuits.
+Flight::route('POST /prochaine-arrivee', function () {
+    $d = Flight::request()->data;
+    $idBungalow = (int) $d->id_bungalow;
+    $nuits = (int) $d->nuits;
+    $debut = trim((string) $d->debut_recherche);
+
+    $erreurs = [];
+    if (Dates::lire($debut) === null) {
+        $erreurs[] = 'La date de début de recherche doit être une vraie date au format AAAA-MM-JJ.';
+    }
+    if ($nuits < 1) {
+        $erreurs[] = 'Le nombre de nuits doit être au moins 1.';
+    }
+
+    $date = null;
+    if ($erreurs === []) {
+        $date = Disponibilite::prochaineArriveeLibre(Base::ouvrir(), $idBungalow, $nuits, $debut);
+    }
+
+    page([
+        'bonus' => [
+            'id_bungalow' => $idBungalow,
+            'nuits' => $nuits,
+            'debut' => $debut,
+            'erreurs' => $erreurs,
+            'date' => $date,
+        ],
+    ]);
+});
 
 // Contrôles de saisie R1, R3, R4, R7, disponibilité R2, puis calcul du devis (R5 à R12).
 Flight::route('POST /devis', function () {
