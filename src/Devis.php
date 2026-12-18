@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 namespace Bungalows;
+use PDO;
 
 class Devis
 {
@@ -22,6 +23,45 @@ class Devis
 
         if ($nuits >= 7) {
             return ['pourcentage' => 10, 'libelle' => 'longue durée 10 %'];
+        }
+
+        return ['pourcentage' => 0, 'libelle' => 'aucune'];
+    }
+
+    public static function remiseFidelite(
+        PDO $db,
+        string $email,
+        string $jour,
+        bool $contientHauteSaison
+    ): array {
+        if ($contientHauteSaison) {
+            return ['pourcentage' => 0, 'libelle' => 'aucune (haute saison)'];
+        }
+
+        $email = strtolower(trim($email));
+
+        $sql = "
+            SELECT COUNT(*)
+            FROM reservation
+            WHERE statut = 'CONFIRMEE'
+            AND depart <= :jour
+            AND LOWER(TRIM(email)) = :email
+        ";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            'jour' => $jour,
+            'email' => $email,
+        ]);
+
+        $termines = (int) $stmt->fetchColumn();
+
+        if ($termines >= 5) {
+            return ['pourcentage' => 8, 'libelle' => 'fidélité 8 %'];
+        }
+
+        if ($termines >= 2) {
+            return ['pourcentage' => 5, 'libelle' => 'fidélité 5 %'];
         }
 
         return ['pourcentage' => 0, 'libelle' => 'aucune'];

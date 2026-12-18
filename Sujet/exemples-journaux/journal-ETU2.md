@@ -10,8 +10,8 @@
 |---|---|---|---|---|---|---|
 | 1 | 18/12 11h41 | 1 | Condition de chevauchement entre deux périodes (R2)(Requête SQL de disponibilité) | `412a764` | Tableau à la main : 4 cas sur 4 | Dessin de deux segments fait sur papier avant de coder |
 | 2 | 18/12 12h08 | 1 | R1 + R2(demande + disponibilite) Réservations confirmées/indisponible | `2c167e0` | Ylang 13 → 15 janvier : refus |  |
-| 3 | 18/12 11h55 | 1 | Fermetures dans la disponibilité | `7d8e3f4` | Vanille 8 → 10 mars : accepté | Bornes identiques à celles des réservations |
-| 4 | 18/12 13h30 | 2 | Séjour minimal (R7) | `d4c2e76` | 24 → 27 décembre 2027 : refus | La boucle sur les nuits ne s'arrête pas à la première nuit de haute saison |
+| 3 | 18/12 13h14 | 2 | Remise de longue durée(R8) (fonction) | `a4b5efa` |  |  |
+| 4 | 18/12 11h55 | 1 | Fermetures dans la disponibilité | `7d8e3f4` | Vanille 8 → 10 mars : accepté |  |
 | 5 | 18/12 14h10 | 2 | Remises, non-cumul, fidélité (R8 à R10) | `3b5a8f1` | Exemples C, D, D2, E | Fidélité absente en haute saison, testée sur E |
 | 6 | 18/12 14h40 | 2 | Taxe et acompte (R11, R12) | `f6e07c3` | Exemples G et H | Acompte arrondi au millier supérieur |
 
