@@ -136,7 +136,7 @@ Miaro a besoin des prix calculés par Manda. Avant de coder, les deux personnes 
 
 À réaliser :
 
-- [ ] **R13 — Pénalité :**
+- [x] **R13 — Pénalité :**
   - 0 % si l'annulation est suffisamment anticipée ;
   - 30 % selon le palier prévu ;
   - 70 % selon le palier prévu ;
