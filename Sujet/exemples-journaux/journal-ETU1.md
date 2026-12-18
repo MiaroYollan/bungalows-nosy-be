@@ -8,8 +8,8 @@
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 1 | 18/12 11h45 | 1 | Validation des donnees envoyee a chaque demande de devis (R1) | `472ad58` | Tableau à la main : 4 cas sur 4 | Dessin de deux segments fait sur papier avant de coder |
-| 2 | 18/12 11h40 | 1 | Contrôle de capacité et d'adulte (R3, R4) | `c05a7b1` | Vanille 2 / 5 enfants : refus | Arrondi supérieur oublié au premier essai |
+| 1 | 18/12 11h45 | 1 | Validation des donnees envoyee a chaque demande de devis (R1,R3,R4) | `472ad58` | petit message dans la console du navigateur |  |
+| 2 | 18/12 12h02 | 1 | Ajoute de validation au routes | `f2d9b80` |  |  |
 | 3 | 18/12 12h05 | 1 | Route `POST /devis`, affichage des refus | `2a6b9c0` | 15 essais du niveau 1 | Tous réussis sauf la date invalide, testée avec `curl` |
 | 4 | 18/12 12h20 | 2 | Saison de chaque nuit (R5) | `e90d41b` | 1er mai, 14 juillet, 15 décembre | Haute saison de fin d'année : `ou`, pas `et` |
 | 5 | 18/12 12h50 | 2 | Prix d'une nuit, week-end, arrondi entier (R6) | `18f7a5d` | Vanille vendredi 5 février : 216 000 | Calcul en entiers, plus de `float` |
