@@ -56,6 +56,7 @@ $s = $saisie;
     <label>Enfants (moins de 12 ans) <input type="number" name="enfants" min="0" value="<?= $e($s['enfants'] ?? 0) ?>"></label>
     <label>&nbsp;<button type="submit">Calculer le devis</button></label>
   </form>
+  <p id="devis-feedback" role="status" aria-live="polite"></p>
 </section>
 
 <?php if ($resultat): ?>
@@ -113,5 +114,31 @@ $s = $saisie;
   <p><small>Date du jour utilisée pour l'annulation : <?= $e($jour) ?> (modifiable dans le formulaire).</small></p>
 </section>
 </main>
+<script>
+document.querySelector('form[action="/devis"]')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const feedback = document.querySelector('#devis-feedback');
+  feedback.textContent = 'Vérification en cours…';
+
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { Accept: 'application/json' },
+    });
+    const result = await response.json();
+    if (result.success) {
+      console.info('Succès : demande de séjour validée.');
+      feedback.textContent = result.message;
+    } else {
+      feedback.textContent = result.errors.join(' ');
+    }
+  } catch (error) {
+    feedback.textContent = 'Impossible de vérifier la demande. Réessayez.';
+    console.error('Échec de la vérification du devis.', error);
+  }
+});
+</script>
 </body>
 </html>

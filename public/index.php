@@ -5,7 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Devis;
+use Bungalows\Validation;
+use Bungalows\Dates;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -53,15 +54,47 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
-    Flight::route('GET /devis', function () {
-        Devis::index();
-        // $saisie = demande();
-        // $resultat = Base::calculerDevis($saisie);
-        // page(['saisie' => $saisie, 'resultat' => $resultat]);
-    });
+// Contrôles de saisie R1, R3 et R4 avant tout calcul de devis.
+Flight::route('POST /devis', function () {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $erreurs = Dates::erreursSejour($saisie['arrivee'], $saisie['depart'], $jour);
+    $erreurs = array_merge(
+        $erreurs,
+        Validation::erreursDureeEtAdultes($saisie['adultes'], $saisie['arrivee'], $saisie['depart'])
+    );
+
+    $db = Base::ouvrir();
+    $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+    $requete->execute(['id' => $saisie['id_bungalow']]);
+    $bungalow = $requete->fetch();
+    if (!$bungalow) {
+        $erreurs[] = 'Le bungalow sélectionné est introuvable.';
+    } else {
+        $erreurs = array_merge(
+            $erreurs,
+            Validation::erreursCapacite($saisie['adultes'], $saisie['enfants'], (int) $bungalow['capacite'])
+        );
+    }
+
+    $resultat = ['erreurs' => $erreurs];
+    if ($erreurs === []) {
+        $resultat['lignes'] = [['Demande', 'Demande acceptable']];
+    }
+
+    if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+        $ok = $erreurs === [];
+        http_response_code($ok ? 200 : 422);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => $ok,
+            'message' => $ok ? 'Demande acceptable.' : null,
+            'errors' => $erreurs,
+        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        return;
+    }
+
+    page(['saisie' => $saisie, 'jour' => $jour, 'resultat' => $resultat]);
+});
 
 Flight::start();
