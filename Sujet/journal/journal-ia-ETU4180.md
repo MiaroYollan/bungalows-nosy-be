@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | 15h21 | Codex, GPT-6 | Implémenter R14 en utilisant la saison de la nuit d'arrivée pour doubler les seuils | Gardée | Seuils haute saison ajoutés dans `Annulation.php` | Essais haute saison à lancer après l'implémentation | `e1f3e4f` |
 | 2 | 15h34 | Codex, GPT-6 | Implémenter l'annulation logique et la route `POST /annuler/@id` | Gardée | Mise à jour de la réservation existante, avec refus des identifiants inconnus ou déjà annulés et des séjours terminés | Tests d'annulation non exécutés | `be400ca` |
+| 3 | 16h16 | Codex, GPT-6 | Ajouter le déclencheur Bonus B à `schema.sql` et aux bases existantes | Gardée | Déclencheur SQLite ajouté au schéma, migration idempotente dans `Base.php` | Deux `INSERT` directs validés avec le fichier de déclencheur; intégration au schéma à revalider | À renseigner après commit |
 
 ## Bilan personnel
 
