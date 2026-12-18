@@ -132,7 +132,7 @@ Flight::route('POST /devis', function () {
     $resultat = ['erreurs' => $erreurs];
     if ($erreurs === [] && $devis !== null) {
         $resultat['lignes'] = [
-            ['Nombre de nuits', $devis['nuits']],
+            ['Nombre de nuits', (string) $devis['nuits']],
             ['Sous-total', $devis['sous_total']],
             ['Remise', $devis['remise']['libelle']],
             ['Montant de la remise', $devis['remise']['montant']],
