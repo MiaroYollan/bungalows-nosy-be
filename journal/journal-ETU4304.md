@@ -17,6 +17,8 @@
 | 7 | 18/12 14h00 | 2 | Taxe et acompte (R11, R12) | `0b2cbc4` | F : taxe 28 000 ; G : acompte = net 2 340 000 ; H : taxe 24 000, acompte 519 000 | Taxe plafonnée aux 7 premières nuits ; acompte arrondi au millier supérieur |
 | 8 | 18/12 14h40 | 2 | fixe affichage | `92d8970` |  |  |
 | 9 | 18/12 15h40 | 2 | reservaation + reservation simultane | `a2e23c6` | concurrence.php |  |
+| 10 | 18/12 16h20 | 2 | Bonus A | `88c198d` | Ylang 2 nuits dès 10/01/2027 → 16/01/2027 ; Ylang 2 nuits dès 01/01/2027 → 01/01/2027 ; Vanille 3 nuits dès 27/02/2027 → 08/03/2027 ; fermeture d'un an → aucune |  |
+
 
 ## Relectures croisées
 
