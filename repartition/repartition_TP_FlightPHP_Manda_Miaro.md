@@ -35,21 +35,21 @@ Cette répartition suit l'organisation par niveaux du sujet original. Chaque per
 
 À réaliser :
 
-- [ ] **R2 — Chevauchement :**
+- [x] **R2 — Chevauchement :**
   - détecter les séjours ayant au moins une nuit en commun ;
   - autoriser une arrivée le jour du départ d'une autre réservation ;
   - seules les réservations `CONFIRMEE` bloquent le bungalow ;
   - les périodes de fermeture bloquent également le bungalow.
-- [ ] Prévoir la possibilité d'ignorer une réservation précise (utile lors d'une modification).
-- [ ] Effectuer le contrôle avec une seule requête SQL paramétrée, sans parcourir toutes les réservations en PHP.
+- [x] Prévoir la possibilité d'ignorer une réservation précise (utile lors d'une modification).
+- [x] Effectuer le contrôle avec une seule requête SQL paramétrée, sans parcourir toutes les réservations en PHP.
 
 **Livrable proposé :** `src/Disponibilite.php`
 
 ### Vérification commune du niveau 1
 
-- [ ] Intégrer les contrôles à la route `POST /devis`.
-- [ ] Tester les cas fournis dans le sujet, notamment les capacités, les dates invalides, les chevauchements et les fermetures.
-- [ ] Faire une relecture croisée du code.
+- [x] Intégrer les contrôles à la route `POST /devis`.
+- [x] Tester les cas fournis dans le sujet, notamment les capacités, les dates invalides, les chevauchements et les fermetures.
+- [x] Faire une relecture croisée du code.
 
 **Références dans le sujet original :** R1 à R4, section « Niveau 1 : disponibilité et validation », jeux d'essai du niveau 1.
 
@@ -83,15 +83,15 @@ Cette répartition suit l'organisation par niveaux du sujet original. Chaque per
 
 À réaliser :
 
-- [ ] **R8 — Remise de longue durée :**
+- [x] **R8 — Remise de longue durée :**
   - 10 % à partir de 7 nuits ;
   - 15 % à partir de 14 nuits.
-- [ ] **R9 — Remise de fidélité :**
+- [x] **R9 — Remise de fidélité :**
   - 5 % à partir de 2 séjours terminés ;
   - 8 % à partir de 5 séjours terminés ;
   - aucune remise de fidélité si au moins une nuit est en haute saison ;
   - identifier le client par son courriel, sans tenir compte des majuscules ni des espaces autour.
-- [ ] **R10 — Choix de la remise :**
+- [x] **R10 — Choix de la remise :**
   - ne jamais cumuler les remises ;
   - retenir la remise la plus élevée ;
   - en cas d'égalité, retenir la remise de longue durée.
