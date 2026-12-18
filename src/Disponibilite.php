@@ -7,6 +7,40 @@ use PDO;
 
 final class Disponibilite
 {
+    /**
+     * Première date d'arrivée, à partir de $debutRecherche, pour laquelle
+     * $nuits consécutives sont libres sur un horizon d'un an.
+     * Retourne null si aucune date ne convient.
+     */
+    public static function prochaineArriveeLibre(
+        PDO $db,
+        int $idBungalow,
+        int $nuits,
+        string $debutRecherche
+    ): ?string {
+        if ($nuits < 1 || Dates::lire($debutRecherche) === null) {
+            return null;
+        }
+
+        $existe = $db->prepare('SELECT 1 FROM bungalow WHERE id = :id');
+        $existe->execute(['id' => $idBungalow]);
+        $bungalowExiste = $existe->fetchColumn();
+        $existe->closeCursor();
+        if (!$bungalowExiste) {
+            return null;
+        }
+
+        for ($i = 0; $i <= 365; $i++) {
+            $arrivee = Dates::ajouter($debutRecherche, $i);
+            $depart = Dates::ajouter($arrivee, $nuits);
+            if (self::conflits($db, $idBungalow, $arrivee, $depart) === 0) {
+                return $arrivee;
+            }
+        }
+
+        return null;
+    }
+
     public static function conflits(
         PDO $db,
         int $idBungalow,

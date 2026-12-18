@@ -101,6 +101,35 @@ $s = $saisie;
 <?php endif; ?>
 
 <section>
+  <h2>Prochaine arrivée libre (bonus)</h2>
+  <form method="post" action="/prochaine-arrivee" class="grille">
+    <label>Bungalow
+      <select name="id_bungalow">
+        <?php foreach ($bungalows as $b): ?>
+          <option value="<?= $e($b['id']) ?>" <?= ((int) ($bonus['id_bungalow'] ?? 1) === (int) $b['id']) ? 'selected' : '' ?>>
+            <?= $e($b['nom']) ?>
+          </option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label>Nombre de nuits <input type="number" name="nuits" min="1" value="<?= $e($bonus['nuits'] ?? 3) ?>"></label>
+    <label>Début de recherche <input type="date" name="debut_recherche" value="<?= $e($bonus['debut'] ?? $jour) ?>"></label>
+    <label>&nbsp;<button type="submit">Chercher</button></label>
+  </form>
+  <?php if ($bonus): ?>
+    <?php if (!empty($bonus['erreurs'])): ?>
+      <ul class="erreur">
+        <?php foreach ($bonus['erreurs'] as $texte): ?><li><?= $e($texte) ?></li><?php endforeach; ?>
+      </ul>
+    <?php elseif ($bonus['date'] !== null): ?>
+      <p class="ok">Première arrivée libre : <strong><?= $e($bonus['date']) ?></strong> (<?= $e($bonus['nuits']) ?> nuit(s)).</p>
+    <?php else: ?>
+      <p class="erreur">Aucune arrivée libre dans un horizon d'un an.</p>
+    <?php endif; ?>
+  <?php endif; ?>
+</section>
+
+<section>
   <h2>Réservations</h2>
   <table>
     <tr><th>N°</th><th>Bungalow</th><th>Client</th><th>Séjour</th><th class="n">Net</th><th class="n">Versé</th><th>Statut</th><th></th></tr>
