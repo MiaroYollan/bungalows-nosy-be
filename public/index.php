@@ -9,6 +9,7 @@ use Bungalows\Validation;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
 use Bungalows\Tarification;
+use Bungalows\Annulation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -116,6 +117,22 @@ Flight::route('POST /devis', function () {
     }
 
     page(['saisie' => $saisie, 'jour' => $jour, 'resultat' => $resultat]);
+});
+
+Flight::route('POST /annuler/@id', function (string $id) {
+    try {
+        $annulation = Annulation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
+        $texte = sprintf(
+            'Réservation annulée. Pénalité : %s Ar (%d %%); remboursement : %s Ar; reste dû : %s Ar.',
+            number_format($annulation['penalite'], 0, ',', ' '),
+            $annulation['pourcentage'],
+            number_format($annulation['remboursement'], 0, ',', ' '),
+            number_format($annulation['reste_du'], 0, ',', ' ')
+        );
+        page(['message' => ['type' => 'ok', 'texte' => $texte]]);
+    } catch (\DomainException | \InvalidArgumentException $erreur) {
+        page(['message' => ['type' => 'erreur', 'texte' => $erreur->getMessage()]]);
+    }
 });
 
 Flight::start();

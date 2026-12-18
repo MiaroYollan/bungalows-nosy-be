@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use PDO;
+
 /** Calcul des pénalités d'annulation (R13 et R14). */
 final class Annulation
 {
@@ -36,6 +38,60 @@ final class Annulation
             'remboursement' => max(0, $verse - $penalite),
             'reste_du' => max(0, $penalite - $verse),
         ];
+    }
+
+    /** Annule logiquement une réservation confirmée et conserve sa ligne. */
+    public static function annuler(PDO $db, int $idReservation, string $dateAnnulation): array
+    {
+        if ($idReservation < 1) {
+            throw new \DomainException('Réservation introuvable.');
+        }
+        if (Dates::lire($dateAnnulation) === null) {
+            throw new \InvalidArgumentException('La date d’annulation doit être une vraie date au format AAAA-MM-JJ.');
+        }
+
+        $lecture = $db->prepare(
+            'SELECT id, arrivee, depart, statut, net, verse FROM reservation WHERE id = :id'
+        );
+        $lecture->execute(['id' => $idReservation]);
+        $reservation = $lecture->fetch();
+        $lecture->closeCursor();
+
+        if ($reservation === false) {
+            throw new \DomainException('Réservation introuvable.');
+        }
+        if ($reservation['statut'] !== 'CONFIRMEE') {
+            throw new \DomainException('Cette réservation est déjà annulée.');
+        }
+        if ($dateAnnulation >= $reservation['depart']) {
+            throw new \DomainException('Impossible d’annuler : le séjour est terminé.');
+        }
+
+        $calcul = self::calculer(
+            $reservation['arrivee'],
+            $dateAnnulation,
+            (int) $reservation['net'],
+            (int) $reservation['verse']
+        );
+
+        $miseAJour = $db->prepare(
+            "UPDATE reservation
+             SET statut = 'ANNULEE', penalite = :penalite,
+                 remboursement = :remboursement, annulee_le = :annulee_le
+             WHERE id = :id AND statut = 'CONFIRMEE'"
+        );
+        $miseAJour->execute([
+            'penalite' => $calcul['penalite'],
+            'remboursement' => $calcul['remboursement'],
+            'annulee_le' => $dateAnnulation,
+            'id' => $idReservation,
+        ]);
+
+        if ($miseAJour->rowCount() !== 1) {
+            throw new \DomainException('La réservation a déjà été annulée.');
+        }
+
+        return $calcul + ['id' => $idReservation, 'annulee_le' => $dateAnnulation];
     }
 
     /** Seuils doublés en haute saison selon la nuit d'arrivée uniquement. */

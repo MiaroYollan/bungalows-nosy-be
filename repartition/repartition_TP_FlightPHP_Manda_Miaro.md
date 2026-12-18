@@ -146,11 +146,11 @@ Miaro a besoin des prix calculés par Manda. Avant de coder, les deux personnes 
 - [x] **R14 — Haute saison :**
   - si la nuit d'arrivée est en haute saison, doubler les seuils en jours ;
   - seule la nuit d'arrivée détermine cette règle.
-- [ ] Implémenter l'annulation logique :
+- [x] Implémenter l'annulation logique :
   - conserver la ligne dans la base ;
   - passer le statut à `ANNULEE` ;
   - enregistrer la pénalité, le remboursement et la date d'annulation.
-- [ ] Refuser l'annulation d'une réservation inconnue, déjà annulée ou dont le séjour est terminé.
+- [x] Refuser l'annulation d'une réservation inconnue, déjà annulée ou dont le séjour est terminé.
 
 **Livrable proposé :** `src/Annulation.php`
 
@@ -174,7 +174,7 @@ Miaro a besoin des prix calculés par Manda. Avant de coder, les deux personnes 
 ### Vérification commune du niveau 3
 
 - [ ] Intégrer la route `POST /reserver`.
-- [ ] Intégrer la route `POST /annuler/@id`.
+- [x] Intégrer la route `POST /annuler/@id`.
 - [ ] Vérifier les exemples d'annulation du sujet, en basse et en haute saison.
 - [ ] Vérifier qu'une réservation annulée ne bloque plus le bungalow.
 - [ ] Vérifier qu'une réservation annulée ou future ne compte pas comme séjour terminé.
