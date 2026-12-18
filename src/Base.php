@@ -45,7 +45,14 @@ final class Base
     /** Ajoute les périodes R5 aux bases créées avant leur ajout au schéma. */
     private static function assurerTableSaisons(PDO $db): void
     {
-        $db->exec("CREATE TABLE IF NOT EXISTS saison (
+        $existe = $db->query(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'saison'"
+        )->fetchColumn();
+        if ($existe !== false) {
+            return;
+        }
+
+        $db->exec("CREATE TABLE saison (
             debut TEXT PRIMARY KEY,
             fin TEXT NOT NULL,
             nom TEXT NOT NULL CHECK (nom IN ('haute', 'moyenne', 'basse')),

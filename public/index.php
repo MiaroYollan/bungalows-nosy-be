@@ -9,6 +9,7 @@ use Bungalows\Validation;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
 use Bungalows\Tarification;
+use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -56,62 +57,110 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-// Contrôles de saisie R1, R3 et R4 avant tout calcul de devis.
+// Contrôles de saisie R1, R3, R4, R7, disponibilité R2, puis calcul du devis (R5 à R12).
 Flight::route('POST /devis', function () {
     $saisie = demande();
     $jour = jourDuFormulaire();
-    $erreurs = Dates::erreursSejour($saisie['arrivee'], $saisie['depart'], $jour);
-    $erreurs = array_merge(
-        $erreurs,
-        Validation::erreursDureeEtAdultes($saisie['adultes'], $saisie['arrivee'], $saisie['depart'])
-    );
-
     $db = Base::ouvrir();
-    $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
-    $requete->execute(['id' => $saisie['id_bungalow']]);
-    $bungalow = $requete->fetch();
-    if (!$bungalow) {
-        $erreurs[] = 'Le bungalow sélectionné est introuvable.';
+
+    $erreurs = [];
+    $devis = null;
+    $detail = [];
+
+    // R1 : si une date est invalide, seul ce refus s'affiche.
+    $erreursDates = Dates::erreursSejour($saisie['arrivee'], $saisie['depart'], $jour);
+    if ($erreursDates !== []) {
+        $erreurs = $erreursDates;
     } else {
-        $erreurs = array_merge(
-            $erreurs,
-            Validation::erreursCapacite($saisie['adultes'], $saisie['enfants'], (int) $bungalow['capacite'])
-        );
-    }
+        $requete = $db->prepare('SELECT capacite, prix_base FROM bungalow WHERE id = :id');
+        $requete->execute(['id' => $saisie['id_bungalow']]);
+        $bungalow = $requete->fetch();
+        $requete->closeCursor();
+        unset($requete);
 
-    if ($erreurs === []) {
-        $erreurs = array_merge(
-            $erreurs,
-            Tarification::erreursSejourMinimal($saisie['arrivee'], $saisie['depart'])
-        );
-    }
+        if (!$bungalow) {
+            $erreurs[] = 'Le bungalow sélectionné est introuvable.';
+        } else {
+            // R3 et R4 : durée, adulte et capacité s'affichent ensemble s'ils se cumulent.
+            $erreurs = array_merge(
+                $erreurs,
+                Validation::erreursDureeEtAdultes($saisie['adultes'], $saisie['arrivee'], $saisie['depart']),
+                Validation::erreursCapacite($saisie['adultes'], $saisie['enfants'], (int) $bungalow['capacite'])
+            );
+        }
 
-    // R2 : la disponibilité n'est contrôlée que si les validations R1, R3, R4 et R7 passent.
-    if ($erreurs === []) {
-        if (Disponibilite::conflits(
-            $db,
-            $saisie['id_bungalow'],
-            $saisie['arrivee'],
-            $saisie['depart']
-        ) > 0) {
-            $erreurs[] = 'Bungalow indisponible sur cette période.';
+        // R7 et R2 ne sont contrôlés que si la demande est valide ; les deux refus peuvent se cumuler.
+        if ($erreurs === []) {
+            $erreurs = array_merge(
+                $erreurs,
+                Tarification::erreursSejourMinimal($saisie['arrivee'], $saisie['depart'])
+            );
+
+            if (Disponibilite::conflits(
+                $db,
+                $saisie['id_bungalow'],
+                $saisie['arrivee'],
+                $saisie['depart']
+            ) > 0) {
+                $erreurs[] = 'Bungalow indisponible sur cette période.';
+            }
+        }
+
+        if ($erreurs === []) {
+            $nuitsTarifees = Tarification::nuitsTarifees(
+                $saisie['arrivee'],
+                $saisie['depart'],
+                (int) $bungalow['prix_base']
+            );
+
+            $contientHauteSaison = false;
+            foreach ($nuitsTarifees as $nuit) {
+                if ($nuit['nom'] === 'haute') {
+                    $contientHauteSaison = true;
+                    break;
+                }
+            }
+
+            $devis = Devis::calculer($db, $saisie, $nuitsTarifees, $contientHauteSaison, $jour);
+            $detail = array_map(
+                fn (array $nuit): array => [$nuit['date'], $nuit['prix']],
+                $nuitsTarifees
+            );
         }
     }
 
     $resultat = ['erreurs' => $erreurs];
-    if ($erreurs === []) {
-        $resultat['lignes'] = [['Demande', 'Demande acceptable']];
+    if ($erreurs === [] && $devis !== null) {
+        $resultat['lignes'] = [
+            ['Nombre de nuits', $devis['nuits']],
+            ['Sous-total', $devis['sous_total']],
+            ['Remise', $devis['remise']['libelle']],
+            ['Montant de la remise', $devis['remise']['montant']],
+            ['Net', $devis['net']],
+            ['Taxe de séjour', $devis['taxe']],
+            ['Total', $devis['total']],
+            ['Acompte', $devis['acompte']],
+        ];
+        $resultat['detail'] = $detail;
     }
 
     if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
         $ok = $erreurs === [];
         http_response_code($ok ? 200 : 422);
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode([
+        $charge = [
             'success' => $ok,
-            'message' => $ok ? 'Demande acceptable.' : null,
+            'message' => $ok ? 'Devis calculé.' : null,
             'errors' => $erreurs,
-        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        ];
+        if ($ok && $devis !== null) {
+            $charge['devis'] = $devis;
+            $charge['devis']['detail'] = array_map(
+                fn (array $nuit): array => ['nuit' => $nuit[0], 'prix' => $nuit[1]],
+                $detail
+            );
+        }
+        echo json_encode($charge, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         return;
     }
 
