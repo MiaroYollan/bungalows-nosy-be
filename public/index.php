@@ -78,6 +78,18 @@ Flight::route('POST /devis', function () {
         );
     }
 
+    // R2 : la disponibilité n'est contrôlée que si la demande est valide.
+    if ($erreurs === []) {
+        if (Disponibilite::conflits(
+            $db,
+            $saisie['id_bungalow'],
+            $saisie['arrivee'],
+            $saisie['depart']
+        ) > 0) {
+            $erreurs[] = 'Bungalow indisponible sur cette période.';
+        }
+    }
+
     $resultat = ['erreurs' => $erreurs];
     if ($erreurs === []) {
         $resultat['lignes'] = [['Demande', 'Demande acceptable']];
@@ -96,39 +108,6 @@ Flight::route('POST /devis', function () {
     }
 
     page(['saisie' => $saisie, 'jour' => $jour, 'resultat' => $resultat]);
-});
-
-Flight::route('POST /devis', function () {
-    $db = Base::ouvrir();
-    $saisie = demande();
-    $erreurs = [];
-
-    // 1. Contrôles R1, R3, R4 (code du binôme / niveau 1)
-    //    $demandeValide doit être vrai si les dates sont valides.
-    //    Vérifie aussi que le bungalow existe (id inconnu -> refus).
-
-    // 2. Disponibilité (R2), uniquement si la demande est valide
-    if ($demandeValide) {
-        if (Disponibilite::conflits(
-            $db,
-            $saisie['id_bungalow'],
-            $saisie['arrivee'],
-            $saisie['depart']
-        ) > 0) {
-            $erreurs[] = 'Bungalow indisponible sur cette période.';
-        }
-    }
-
-    page([
-        'saisie'   => $saisie,
-        'resultat' => [
-            'erreurs'    => $erreurs,
-            'lignes'     => [],
-            'detail'     => [],
-            'reservable' => false,
-        ],
-        'message' => null,
-    ]);
 });
 
 Flight::start();
