@@ -17,15 +17,15 @@ Cette répartition suit l'organisation par niveaux du sujet original. Chaque per
 
 À réaliser :
 
-- [ ] **R1 — Dates :**
+- [x] **R1 — Dates :**
   - vérifier le format `AAAA-MM-JJ` ;
   - vérifier que les dates existent réellement ;
   - refuser une arrivée dans le passé ;
   - exiger un départ strictement après l'arrivée.
-- [ ] **R3 — Capacité :**
+- [x] **R3 — Capacité :**
   - calculer `adultes + ceil(enfants / 2)` ;
   - refuser si le nombre de places nécessaires dépasse la capacité du bungalow.
-- [ ] **R4 — Durée et adultes :**
+- [x] **R4 — Durée et adultes :**
   - exiger au moins un adulte ;
   - limiter le séjour à 30 nuits maximum.
 

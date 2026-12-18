@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -56,5 +57,11 @@ Flight::route('GET /', fn () => page());
 //   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+    Flight::route('GET /devis', function () {
+        Devis::index();
+        // $saisie = demande();
+        // $resultat = Base::calculerDevis($saisie);
+        // page(['saisie' => $saisie, 'resultat' => $resultat]);
+    });
 
 Flight::start();
